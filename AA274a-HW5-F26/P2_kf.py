@@ -11,19 +11,23 @@ def landmark_model(num_landmarks=4):
         R: (2n, 2n) process noise covariance
     """
     ########## Code starts here ##########
-    raise NotImplementedError
+    A = np.eye(num_landmarks*2)
+    C = np.eye(num_landmarks*2)
+    R = np.zeros_like(A)
     ########## Code ends here ##########
     return A, C, R
 
 
 def kf_predict(mu, Sigma, A, R):
     """
+
     Kalman filter prediction step (there is no control input).
     Output:
         mu_bar: (d,), Sigma_bar: (d, d)
     """
     ########## Code starts here ##########
-    raise NotImplementedError
+    mu_bar = A @ mu
+    Sigma_bar = A @ Sigma @ A.T + R
     ########## Code ends here ##########
     return mu_bar, Sigma_bar
 
@@ -35,7 +39,10 @@ def kf_update(mu_bar, Sigma_bar, z, C, Q):
         mu: (d,), Sigma: (d, d)
     """
     ########## Code starts here ##########
-    raise NotImplementedError
+    K = Sigma_bar @ C.T @ np.linalg.inv( C @ Sigma_bar @ C.T + Q ) 
+
+    mu = mu_bar + K @ (z - C @ mu_bar)
+    Sigma = (np.eye(len(z)) - K @ C ) @ Sigma_bar
     ########## Code ends here ##########
     return mu, Sigma
 
@@ -55,6 +62,8 @@ def run_kf(mu0, Sigma0, zs, A, C, R, Q):
     Sigmas = np.zeros((T + 1, len(mu0), len(mu0)))
     mus[0], Sigmas[0] = mu0, Sigma0
     ########## Code starts here ##########
-    raise NotImplementedError
+    for i in range(zs.shape[0]):
+        mu_bar, Sigma_bar = kf_predict(mus[i],Sigmas[i],A,R)
+        mus[i+1], Sigmas[i+1] = kf_update(mu_bar,Sigma_bar,zs[i],C,Q)
     ########## Code ends here ##########
     return mus, Sigmas
